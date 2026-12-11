@@ -71,7 +71,7 @@ public class RobotNavigation {
             } else if (col > 3) {
                 col = 3;
             }
-            // 如果撞到障碍物，就回到移动前的位置
+                // 如果撞到障碍物，就回到移动前的位置
             if (row == wallRow && col == wallCol) {
                 row = oldRow;
                 col = oldCol;
