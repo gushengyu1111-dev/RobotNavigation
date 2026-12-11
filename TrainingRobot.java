@@ -1,3 +1,4 @@
+
 import java.util.Random;
 
 public class TrainingRobot {
@@ -61,9 +62,9 @@ public class TrainingRobot {
                 double reward;
 
                 // 检查边界和障碍物
-                if (nextRow < 0 || nextRow >= 4 ||
-                    nextCol < 0 || nextCol >= 4 ||
-                    (nextRow == 1 && nextCol == 1)) {
+                if (nextRow < 0 || nextRow >= 4
+                        || nextCol < 0 || nextCol >= 4
+                        || (nextRow == 1 && nextCol == 1)) {
 
                     reward = -2.0;
 
@@ -90,8 +91,8 @@ public class TrainingRobot {
 
                 double oldQ = qTable[oldRow][oldCol][direction];
 
-                qTable[oldRow][oldCol][direction] =
-                    oldQ + learningRate * (reward + discount * bestNextQ - oldQ);
+                qTable[oldRow][oldCol][direction]
+                        = oldQ + learningRate * (reward + discount * bestNextQ - oldQ);
 
                 row = nextRow;
                 col = nextCol;
@@ -108,16 +109,34 @@ public class TrainingRobot {
         }
 
         System.out.println();
-        System.out.println("训练完成！现在看看机器人会怎么走：");
+        System.out.println();
+System.out.println("训练完成！开始测试所有起点：");
 
-        int row = 0;
-        int col = 0;
+int successCount = 0;
+int totalStarts = 0;
 
-        for (int step = 1; step <= 20; step++) {
+for (int startRow = 0; startRow < 4; startRow++) {
+    for (int startCol = 0; startCol < 4; startCol++) {
 
-            // 测试时不随机探索，只选分数最高的方向
+        // 跳过障碍物和终点
+        if ((startRow == 1 && startCol == 1) ||
+            (startRow == 3 && startCol == 3)) {
+            continue;
+        }
+
+        totalStarts++;
+
+        int row = startRow;
+        int col = startCol;
+        boolean reachedGoal = false;
+        int stepsTaken = 0;
+
+        // 每个起点最多尝试 100 步
+        for (int step = 1; step <= 100; step++) {
+
             int direction = 0;
 
+            // 选择 Q 值最高的方向
             for (int i = 1; i < 4; i++) {
                 if (qTable[row][col][i] > qTable[row][col][direction]) {
                     direction = i;
@@ -137,6 +156,7 @@ public class TrainingRobot {
                 nextCol++;
             }
 
+            // 遇到边界或障碍物时，保持原位
             if (nextRow >= 0 && nextRow < 4 &&
                 nextCol >= 0 && nextCol < 4 &&
                 !(nextRow == 1 && nextCol == 1)) {
@@ -145,14 +165,31 @@ public class TrainingRobot {
                 col = nextCol;
             }
 
-            System.out.println(
-                "第 " + step + " 步，位置：(" + row + ", " + col + ")"
-            );
+            stepsTaken = step;
 
             if (row == 3 && col == 3) {
-                System.out.println("到达终点！");
+                reachedGoal = true;
                 break;
             }
         }
+
+        if (reachedGoal) {
+            successCount++;
+            System.out.println(
+                "起点 (" + startRow + ", " + startCol +
+                ")：成功，用了 " + stepsTaken + " 步"
+            );
+        } else {
+            System.out.println(
+                "起点 (" + startRow + ", " + startCol +
+                ")：失败，100 步内未到达"
+            );
+        }
+    }
+}
+
+System.out.println();
+System.out.println("成功的起点：" + successCount + " / " + totalStarts);
+
     }
 }
